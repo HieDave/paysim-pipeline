@@ -1,0 +1,26 @@
+version: 2
+
+models:
+  - name: stg_transactions
+    description: Cleaned transactions, one row each. Merchant balances are null because PaySim never records them.
+    columns:
+      - name: transaction_id
+        description: Row number in the source file, since PaySim has no id of its own
+        data_tests: [unique, not_null]
+      - name: step_number
+        description: Hour of the simulation, starting at 1
+        data_tests: [not_null]
+      - name: transaction_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [CASH_IN, CASH_OUT, DEBIT, PAYMENT, TRANSFER]
+      - name: amount
+        data_tests: [not_null]
+      - name: origin_account_id
+        data_tests: [not_null]
+      - name: destination_account_id
+        data_tests: [not_null]
+      - name: is_fraud
+        data_tests: [not_null]

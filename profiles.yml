@@ -1,0 +1,8 @@
+# No passwords here: DuckDB is a local file, so this is safe to commit.
+paysim:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: warehouse/paysim.duckdb
+      threads: 4

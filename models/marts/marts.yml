@@ -1,0 +1,65 @@
+version: 2
+
+models:
+  - name: dim_transaction_type
+    description: The five transaction types and which way money moves for the sender
+    columns:
+      - name: transaction_type
+        data_tests: [unique, not_null]
+      - name: money_direction
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [in, out]
+
+  - name: dim_hour
+    description: One row per simulated hour. Dates are assumed, because PaySim only has hour numbers.
+    columns:
+      - name: step_number
+        data_tests: [unique, not_null]
+
+  - name: dim_account
+    description: One row per customer or merchant account
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+
+  - name: fct_transactions
+    description: One row per transaction, with balance checks
+    columns:
+      - name: transaction_id
+        data_tests: [unique, not_null]
+      - name: step_number
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_hour')
+                field: step_number
+      - name: transaction_type
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_transaction_type')
+                field: transaction_type
+      - name: origin_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+      - name: destination_account_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_id
+      - name: is_origin_balance_consistent
+        description: Sender's closing balance matches opening balance and amount, to within one cent. False is a quirk of the simulator, not an error in this pipeline.
+      - name: is_full_balance_sent
+        description: The transaction emptied the account exactly. Almost only happens in fraud, see the README.
+
+  - name: mart_daily_summary
+    description: Daily totals by transaction type
+    columns:
+      - name: day_number
+        data_tests: [not_null]

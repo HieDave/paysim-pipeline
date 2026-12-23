@@ -1,0 +1,6 @@
+transaction_type,type_label,money_direction,description
+CASH_IN,Cash in,in,Customer deposits cash and their balance rises
+CASH_OUT,Cash out,out,Customer withdraws cash and their balance falls
+DEBIT,Debit,out,Customer moves money to a bank account
+PAYMENT,Payment,out,Customer pays a merchant
+TRANSFER,Transfer,out,Customer sends money to another customer

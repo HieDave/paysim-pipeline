@@ -1,0 +1,31 @@
+name: paysim
+version: "1.0.0"
+config-version: 2
+profile: paysim
+
+flags:
+  send_anonymous_usage_stats: false
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: target
+clean-targets: ["target"]
+
+vars:
+  # PaySim has no real dates, only hour numbers (step 1 to 743).
+  # This is an ASSUMED start date, used only so dashboards get a date axis.
+  simulation_start: "2025-01-01"
+
+models:
+  paysim:
+    staging:
+      +materialized: view
+      +schema: staging
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  paysim:
+    +schema: staging

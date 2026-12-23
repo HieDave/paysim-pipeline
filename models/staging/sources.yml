@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    description: PaySim data exactly as downloaded, loaded by load_raw.py
+    tables:
+      - name: paysim_transactions
+        columns:
+          - name: source_row
+            data_tests: [unique, not_null]
