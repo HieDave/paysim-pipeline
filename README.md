@@ -1,5 +1,11 @@
 # PaySim Mobile Money Pipeline
 
+**SQL · dbt · DuckDB · Python · scikit-learn · Power BI**
+
+From 6.4 million raw transactions to a tested warehouse, SQL analysis, a fraud model and a Power BI dashboard.
+
+![Overview page of the Power BI dashboard](images/overview.png)
+
 An end-to-end data pipeline for mobile money transactions: a raw CSV is loaded into a local **DuckDB** warehouse, then cleaned, modelled and tested with **dbt**. One command builds everything.
 
 The data is [PaySim](https://www.kaggle.com/datasets/ealaxi/paysim1), a public **synthetic** dataset that imitates a month of an African mobile money service. It contains no real customers.
@@ -46,6 +52,7 @@ Ten SQL queries in [`analyses/`](analyses) answer business questions on the fini
 - **Value more than doubled on day 13, driven mainly by transfers.** It rose from 58 to 139 billion in a day. The 10 biggest receivers took only about 1.5% of that day's transfers, so it was spread across many accounts.
 - **Activity is front-loaded.** 94.3% of the month's value moved in the first 17 days.
 - **Fraud doesn't increase at night, but its rate does.** Every hour of the day has between 274 and 375 frauds, while genuine transactions almost stop. Between 2 and 5 am, about 1 transaction in 6 is fraud.
+- **Fraud is rare but expensive.** It is 0.13% of transactions but 1.05% of the money, so the average fraud is about 8 times the size of the average transaction.
 - **The worst day for fraud by value was a busy one.** Day 17 had the highest fraud value for both cash-outs and transfers, yet fraud was only 1.2% and 1.1% of their value that day.
 
 PaySim is simulated, so these describe the simulator and not real customer behaviour.
@@ -57,6 +64,14 @@ PaySim is simulated, so these describe the simulator and not real customer behav
 | Joins and conditional counts | `05`, `08` |
 | Share of total and `RANK` | `07` |
 | `HAVING` | `09` |
+
+## Dashboard
+
+Built in Power BI on small tables exported by `export_powerbi.py`, one row per hour and transaction type. The export checks that its totals match the warehouse. Open `paysim_dashboard.pbix` in Power BI Desktop to click through it.
+
+![Fraud page: frauds and fraud rate by hour](images/fraud.png)
+
+![Fraud model page: results by method](images/model.png)
 
 ## Can a model spot the fraud?
 
@@ -72,7 +87,7 @@ PaySim is simulated, so these describe the simulator and not real customer behav
 
 - **Accuracy is useless here.** Calling everything genuine scores 99.35% and catches nothing.
 - **The 99.8% is not a good model, it is a warning.** The balance columns contain a pattern the simulator created, so I don't treat that score as real.
-- **The realistic model is the honest result.** Checking 1% of transactions catches 55.8% of the fraud, about 56 times better than checking at random.
+- **The realistic model is the honest result.** Checking 1% of transfers and cash-outs catches 55.8% of their fraud, about 56 times better than checking at random.
 - **Its limits:** part of its skill comes from the simulator's quiet nights, when fraud carries on but customers don't. It would need testing on real data before anyone relied on it.
 
 ## Tests
@@ -96,6 +111,7 @@ python look.py                                  # list the tables
 python look.py dim_hour                         # columns and example rows
 python query.py analyses/04_top_days_by_type.sql # run a query
 python fraud_model.py                           # train and score the fraud models
+python export_powerbi.py                        # tables for the dashboard
 ```
 
 To browse the documentation and the lineage graph dbt generates:
@@ -107,4 +123,4 @@ dbt docs serve --profiles-dir .
 
 ## Next
 
-- Power BI and Tableau Public dashboards
+- Tableau Public version of the dashboard, viewable online
